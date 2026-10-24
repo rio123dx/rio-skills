@@ -1,0 +1,451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "説明動画の確認画面のデータ",
+  "description": "data.js の window.EXPLAINER に入れる内容。段階ごとに決まったことを書き足す。まだ始まっていない段階の欄は作らない（画面には、データが入った欄だけが出る）。確認画面には、決まったことと今確認してほしいものだけを載せる。選択肢のある問い（見本の案など）は載せず、チャットで聞く。決まりに無いものは extra に書く。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "stage",
+    "updated"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "動画の主題（画面の見出し）"
+    },
+    "stage": {
+      "type": "string",
+      "description": "今どの確認の段階か（例：構成の確認、台本と見本の確認、最終確認）"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "最後に書き換えた日（YYYY-MM-DD）"
+    },
+    "intent": {
+      "type": "object",
+      "description": "動画のねらい",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "theme": {
+          "type": "string",
+          "description": "主題"
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "副題"
+        },
+        "who": {
+          "type": "string",
+          "description": "誰が（語り手の立場）"
+        },
+        "audience": {
+          "type": "string",
+          "description": "誰に（読み手と、その人の今の位置）"
+        },
+        "takeaway": {
+          "type": "string",
+          "description": "見終わって残したいこと"
+        },
+        "messages": {
+          "type": "array",
+          "description": "一番伝えたいこと（1〜3つ）。画面の番号は並び順から振るので、text に番号を書かない。",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "materials": {
+      "type": "object",
+      "description": "素材の棚卸し",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "found": {
+          "type": "array",
+          "description": "読んだ素材",
+          "items": {
+            "$ref": "#/$defs/material"
+          }
+        },
+        "unread": {
+          "type": "array",
+          "description": "読めなかった素材（note に理由と共有を頼む相手）",
+          "items": {
+            "$ref": "#/$defs/material"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "description": "足りない素材（note に代わりの手段）",
+          "items": {
+            "$ref": "#/$defs/material"
+          }
+        }
+      }
+    },
+    "outline": {
+      "type": "object",
+      "description": "構成",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "through_visual": {
+          "type": "string",
+          "description": "全編を通す絵・見せ方（1行）"
+        },
+        "sequences": {
+          "type": "array",
+          "description": "冒頭・本編のシーケンス・エンド",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "no",
+              "title"
+            ],
+            "properties": {
+              "no": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "title": {
+                "type": "string"
+              },
+              "tell": {
+                "type": "string",
+                "description": "伝えること。支える「一番伝えたいこと」の番号は書かず、supports に入れる。"
+              },
+              "supports": {
+                "type": "array",
+                "description": "支える「一番伝えたいこと」の id",
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "show": {
+                "type": "string",
+                "description": "画面に見せるもの（実物ならページ・ファイルのどこか）"
+              },
+              "feel": {
+                "type": "string",
+                "description": "視聴者に感じてほしいこと"
+              },
+              "sec": {
+                "$ref": "#/$defs/sec"
+              }
+            }
+          }
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "description": "ナレーションの声",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "chosen": {
+          "type": "string",
+          "description": "選んだ声（candidates の name）"
+        },
+        "default": {
+          "type": "string",
+          "description": "デフォルトの声（candidates の name）"
+        },
+        "note": {
+          "type": "string",
+          "description": "聞き比べの条件（どのシーンを、どの話速で読んだか）"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "file": {
+                "$ref": "#/$defs/path"
+              },
+              "credit": {
+                "type": "string",
+                "description": "クレジットの表記（例：VOICEVOX:四国めたん）"
+              }
+            }
+          }
+        }
+      }
+    },
+    "bgm": {
+      "type": "object",
+      "description": "BGM",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "policy": {
+          "type": "string",
+          "description": "入れるか、どんな音か"
+        },
+        "file": {
+          "$ref": "#/$defs/path",
+          "description": "BGM だけの試聴の音。ナレーションや効果音は重ねない。"
+        }
+      }
+    },
+    "script": {
+      "type": "object",
+      "description": "台本と見本",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "no",
+              "title"
+            ],
+            "properties": {
+              "no": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "title": {
+                "type": "string"
+              },
+              "sequence": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "このシーンが当たる構成のシーケンスの no"
+              },
+              "sec": {
+                "$ref": "#/$defs/sec"
+              },
+              "sample": {
+                "$ref": "#/$defs/path",
+                "description": "そのシーン自身の見本の静止画。複数のシーンや案を並べた一覧・比較・全体像は入れない。"
+              },
+              "motion": {
+                "$ref": "#/$defs/path",
+                "description": "そのシーン自身の動きの見本の動画。複数のシーンや案を並べたものは入れない。"
+              },
+              "aim": {
+                "type": "string",
+                "description": "狙い（何を伝え、何を感じてほしいか）"
+              },
+              "direction": {
+                "type": "string",
+                "description": "演出"
+              },
+              "narration": {
+                "type": "string"
+              },
+              "sources": {
+                "type": "string",
+                "description": "使う素材"
+              },
+              "audio": {
+                "$ref": "#/$defs/path",
+                "description": "ナレーションを読み上げた音声"
+              },
+              "audio_sec": {
+                "$ref": "#/$defs/sec",
+                "description": "その音声の長さ"
+              },
+              "reading_check": {
+                "enum": [
+                  "ok",
+                  "ng"
+                ],
+                "description": "読みの確認の結果。まだなら書かない。"
+              },
+              "reading_check_note": {
+                "type": "string",
+                "description": "ng のとき、どこが違ったか"
+              }
+            }
+          }
+        }
+      }
+    },
+    "final": {
+      "type": "object",
+      "description": "完成した動画と最終確認",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "video": {
+          "$ref": "#/$defs/path"
+        },
+        "chapters": {
+          "type": "array",
+          "description": "完成した動画のチャプター。台本のシーンの題と、書き出した動画で実際に始まる秒（台本の秒の足し算ではなく、制作の結果から取る）。",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "at"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "at": {
+                "$ref": "#/$defs/sec"
+              }
+            }
+          }
+        },
+        "sec": {
+          "$ref": "#/$defs/sec"
+        },
+        "made": {
+          "type": "string",
+          "format": "date"
+        },
+        "stills": {
+          "$ref": "#/$defs/path",
+          "description": "静止画一覧"
+        },
+        "reading_note": {
+          "type": "string",
+          "description": "読みの正誤表の見方"
+        },
+        "reading_table": {
+          "type": "array",
+          "description": "読みの正誤表",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "word",
+              "kana"
+            ],
+            "properties": {
+              "word": {
+                "type": "string",
+                "description": "表記"
+              },
+              "kana": {
+                "type": "string",
+                "description": "読み（カタカナ）"
+              },
+              "at": {
+                "$ref": "#/$defs/sec",
+                "description": "最初に出る所（動画の秒）"
+              },
+              "heard": {
+                "type": "string",
+                "description": "Gemini の聞き取り"
+              }
+            }
+          }
+        }
+      }
+    },
+    "style_notes": {
+      "type": "array",
+      "description": "見た目の約束。見本の確認で決まった見せ方・配色・余白・字幕の見せ方・1画面に置くもの。",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "description": "注意点・相談したいこと",
+      "items": {
+        "type": "string"
+      }
+    },
+    "extra": {
+      "type": "object",
+      "description": "利用者に見せたいが、決まりの欄に無い内容。値は文字か文字の配列。作業の記録や内部のメモ（参照した範囲、接続の状況など）は書かず、作業記録に書く。"
+    }
+  },
+  "$defs": {
+    "status": {
+      "enum": [
+        "確認待ち",
+        "直し中",
+        "確認済み"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "並び順に頼らず指すための短い名前"
+    },
+    "sec": {
+      "type": "number",
+      "minimum": 0
+    },
+    "path": {
+      "type": "string",
+      "description": "data.js からの相対パスか URL"
+    },
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "description": "素材を開ける場所。読んだ素材は必ず書く。リポジトリのファイルは GitHub の URL、それ以外は絶対パス。場所の無いもの（口頭で聞いた話など）だけ省く。"
+        },
+        "user_note": {
+          "type": "string",
+          "description": "利用者が伝えた文脈"
+        },
+        "note": {
+          "type": "string",
+          "description": "使い方・理由・代わりの手段"
+        }
+      }
+    }
+  }
+}

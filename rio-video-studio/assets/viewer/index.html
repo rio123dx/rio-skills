@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>説明動画の確認</title>
+<style>
+  body { margin: 0; padding: 32px 40px 64px; font: 15px/1.7 -apple-system, "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", sans-serif; color: #222; background: #fff; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 36px 0 10px; padding-bottom: 4px; border-bottom: 1px solid #ccc; }
+  .meta { color: #666; font-size: 13px; }
+  .status { display: inline-block; margin-left: 8px; padding: 0 8px; border: 1px solid #999; border-radius: 3px; font-size: 12px; font-weight: normal; color: #444; }
+  .status.done { background: #e3f1e6; border-color: #7fb58a; color: #2c6a39; }
+  .status.wait { background: #fdf2dc; border-color: #d9b46a; color: #7a5a14; }
+  .status.fix { background: #fbe6e3; border-color: #d99089; color: #8a2f26; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; vertical-align: top; text-align: left; }
+  th { background: #f4f4f4; font-weight: 600; white-space: nowrap; }
+  td.num { white-space: nowrap; text-align: right; }
+  td.sample { width: 280px; }
+  td.sample img { width: 100%; display: block; cursor: zoom-in; }
+  #zoom { display: none; position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .8); cursor: zoom-out; align-items: center; justify-content: center; }
+  #zoom.on { display: flex; }
+  #zoom img { max-width: 94vw; max-height: 94vh; box-shadow: 0 4px 24px rgba(0, 0, 0, .5); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+  dt { font-weight: 600; }
+  dd { margin: 0; }
+  ul { margin: 0; padding-left: 20px; }
+  a { color: #1f5fa8; word-break: break-all; }
+  .empty { color: #999; }
+  .play { font: inherit; font-size: 11px; line-height: 1; padding: 3px 6px; margin-right: 6px; border: 1px solid #bbb; border-radius: 3px; background: #fff; color: #555; cursor: pointer; vertical-align: 1px; }
+  .play.on { background: #333; color: #fff; border-color: #333; }
+  .play.ok { border-color: #7fb58a; background: #e3f1e6; color: #2c6a39; }
+  .play.ng { border-color: #d9a04a; background: #fdf0d8; color: #8a5a10; }
+  .play[data-tip] { position: relative; }
+  .play[data-tip]:hover::after { content: attr(data-tip); position: absolute; left: 0; top: 100%; margin-top: 4px; padding: 2px 8px; background: #333; color: #fff; font-size: 12px; font-weight: normal; white-space: nowrap; border-radius: 3px; z-index: 1; }
+  .over { color: #b3261e; font-weight: 600; }
+  .voices { margin: 0 0 12px; }
+  .voices .play { font-size: 13px; padding: 3px 10px; margin: 0 6px 0 0; }
+  .voices .play.chosen { border-color: #333; color: #222; font-weight: 600; }
+  .voices small { color: #888; font-weight: normal; }
+  .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; }
+  .steps li + li::before { content: '—'; color: #bbb; margin-right: 6px; }
+  .steps a, .steps span { display: inline-block; padding: 1px 10px; border: 1px solid #ccc; border-radius: 12px; color: #999; text-decoration: none; }
+  .steps .done { background: #e3f1e6; border-color: #7fb58a; color: #2c6a39; }
+  .steps .wait { background: #fdf2dc; border-color: #d9b46a; color: #7a5a14; }
+  .steps .fix { background: #fbe6e3; border-color: #d99089; color: #8a2f26; }
+  .total { margin-left: 12px; font-size: 13px; font-weight: normal; color: #666; }
+  .num-mark { display: inline-block; margin-right: 4px; color: #1f5fa8; font-weight: 600; }
+  .warn { margin-left: 6px; color: #b3261e; font-size: 12px; font-weight: 600; }
+  td.marks { white-space: nowrap; }
+  td.sample video { width: 100%; display: block; }
+  .final video { width: 100%; max-width: 960px; display: block; background: #000; margin: 8px 0 16px; }
+  .chapters { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: -8px 0 16px; padding: 0; list-style: none; font-size: 13px; }
+  .chapters .seek { text-decoration: none; }
+  .chapters .seek b { font-weight: normal; color: #888; margin-right: 4px; }
+  .chapters .seek.now { font-weight: 600; }
+  .seek { font: inherit; font-size: 13px; padding: 0; border: 0; background: none; color: #1f5fa8; text-decoration: underline; cursor: pointer; }
+  .tip { position: relative; border-bottom: 1px dotted #888; cursor: help; }
+  .tip:hover::after { content: attr(data-tip); position: absolute; right: 0; top: 100%; margin-top: 4px; padding: 2px 8px; background: #333; color: #fff; font-size: 12px; white-space: nowrap; border-radius: 3px; z-index: 1; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="zoom"><img alt=""></div>
+<script src="data.js"></script>
+<script>
+(function () {
+  const app = document.getElementById('app');
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const text = s => esc(s).replace(/\n/g, '<br>');
+  const statusClass = s => s === '確認済み' ? 'done' : s === '確認待ち' ? 'wait' : s === '直し中' ? 'fix' : '';
+  const status = s => s ? `<span class="status ${statusClass(s)}">${esc(s)}</span>` : '';
+  const list = a => (a && a.length) ? `<ul>${a.map(x => `<li>${text(x)}</li>`).join('')}</ul>` : '<p class="empty">なし</p>';
+  const table = (rows, cols) => {
+    if (!rows || !rows.length) return '<p class="empty">なし</p>';
+    const head = cols.map(c => `<th>${esc(c.label)}</th>`).join('');
+    const body = rows.map(r => '<tr>' + cols.map(c => {
+      const v = r[c.key];
+      if (c.img) return `<td class="sample">${r.motion ? `<video src="${esc(r.motion)}" poster="${esc(v || '')}" controls muted loop preload="metadata"></video>` : v ? `<img src="${esc(v)}" alt="">` : ''}</td>`;
+      if (c.seek) return `<td>${v != null ? `<button class="seek" data-t="${esc(v)}">${mmss(Number(v))}</button>` : ''}</td>`;
+      if (c.marks) return `<td class="marks">${(v || []).map(id => msgNo[id] ? `<span class="num-mark tip" data-tip="${esc(msgText[id])}">${circled(msgNo[id])}</span>` : `<span class="num-mark warn tip" data-tip="「${esc(id)}」は一番伝えたいことにありません">?</span>`).join('')}</td>`;
+      if (c.audio) { const rd = r.reading_check === 'ok' ? ['ok', '読みの確認：合っていた'] : r.reading_check === 'ng' ? ['ng', '読みの確認：' + (r.reading_check_note || '合わない所がある')] : ['', '読みの確認：まだ'];
+        return `<td>${r.audio ? `<button class="play ${rd[0]}" data-src="${esc(r.audio)}" data-tip="${esc(rd[1])}">▶</button>` : ''}${text(v)}</td>`; }
+      if (c.link) { const href = r[c.link]; return `<td>${href ? `<a href="${esc(href)}">${text(v || href)}</a>` : text(v)}</td>`; }
+      const tip = c.tip && c.tip(r), over = c.key === 'sec' && r.audio_sec > r.sec;
+      return `<td class="${c.num ? 'num' : ''}${over ? ' over' : ''}">${tip ? `<span class="tip" data-tip="${esc(tip)}">${text(v)}</span>` : text(v)}</td>`;
+    }).join('') + '</tr>').join('');
+    return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  };
+  const mmss = t => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
+  const withStart = rows => { let at = 0; return (rows || []).map(x => { const r = {...x, start: at}; at += Number(x.sec) || 0; return r; }); };
+  const circled = n => '①②③④⑤⑥⑦⑧⑨'[n - 1] || `(${n})`;
+  const total = rows => { const t = (rows || []).reduce((a, r) => a + (Number(r.sec) || 0), 0); return t ? `<span class="total">合計 約${Math.floor(t / 60)}分${String(Math.round(t % 60)).padStart(2, '0')}秒</span>` : ''; };
+  const startTip = r => `開始の目安 ${mmss(r.start)}〜` + (r.audio_sec ? `　音声 ${r.audio_sec}秒${r.audio_sec > r.sec ? '（長すぎ）' : ''}` : '');
+  let msgNo = {}, msgText = {};
+  const render = d => {
+  let h = '';
+  const msgs = (d.intent && d.intent.messages) || [];
+  msgNo = Object.fromEntries(msgs.map((m, n) => [m.id, n + 1]));
+  msgText = Object.fromEntries(msgs.map(m => [m.id, m.text]));
+  const seqs = (d.outline && d.outline.sequences) || [];
+  const supported = new Set(seqs.flatMap(s => s.supports || []));
+  const seqTitle = Object.fromEntries(seqs.map(s => [s.no, s.title]));
+  h += `<h1>${esc(d.title || '説明動画')}</h1>`;
+  h += `<div class="meta">${esc(d.stage || '')}${d.updated ? '　更新：' + esc(d.updated) : ''}</div>`;
+  // 工程の道のり。データが入った工程は確認の印の色、まだの工程は灰色
+  const steps = [['素材', 'sec-materials', d.materials], ['構成', 'sec-outline', d.outline], ['台本と見本', 'sec-script', d.script], ['完成した動画', 'sec-final', d.final]];
+  h += '<ul class="steps">' + steps.map(([name, id, x]) => x
+    ? `<li><a href="#${id}" class="${statusClass(x.status)}">${x.status === '確認済み' ? '✓ ' : ''}${esc(name)}${x.status && x.status !== '確認済み' ? '（' + esc(x.status) + '）' : ''}</a></li>`
+    : `<li><span>${esc(name)}</span></li>`).join('') + '</ul>';
+
+  const i = d.intent;
+  if (i) {
+  h += `<h2>動画のねらい${status(i.status)}</h2><dl>`;
+  [['主題', i.theme], ['副題', i.subtitle], ['誰が', i.who], ['誰に', i.audience], ['見終わって残したいこと', i.takeaway]]
+    .filter(([k, v]) => v).forEach(([k, v]) => { h += `<dt>${k}</dt><dd>${text(v)}</dd>`; });
+  if (msgs.length) h += `<dt>一番伝えたいこと</dt><dd>${msgs.map((m, n) => `<div><span class="num-mark">${circled(n + 1)}</span>${text(m.text)}${seqs.length && !supported.has(m.id) ? '<span class="warn">支えるシーケンスが無い</span>' : ''}</div>`).join('')}</dd>`;
+  h += '</dl>';
+  }
+
+  if (d.materials) {
+    const m = d.materials;
+    h += `<h2 id="sec-materials">素材${status(m.status)}</h2>`;
+    h += table([...(m.found || []).map(x => ({kind: '見つけた', ...x})), ...(m.unread || []).map(x => ({kind: '読めなかった', ...x})), ...(m.missing || []).map(x => ({kind: '足りない', ...x}))].map((x, n) => ({no: n + 1, ...x})),
+      [{key: 'no', label: '#', num: true}, {key: 'kind', label: '区分'}, {key: 'name', label: '素材', link: 'url'}, {key: 'user_note', label: '利用者からのメモ'}, {key: 'note', label: '使い方・理由・代わりの手段'}]);
+  }
+
+  const o = d.outline;
+  if (o) {
+  h += `<h2 id="sec-outline">構成${status(o.status)}${total(o.sequences)}</h2>`;
+  h += `<dl style="margin-bottom:12px"><dt>全編を通す絵・見せ方</dt><dd>${o.through_visual ? text(o.through_visual) : '<span class="empty">未定</span>'}</dd></dl>`;
+  h += table(withStart(o.sequences), [{key: 'no', label: '#'}, {key: 'title', label: 'シーケンス'}, {key: 'tell', label: '伝えること'}, {key: 'supports', label: '支える', marks: true}, {key: 'show', label: '画面に見せるもの'}, {key: 'feel', label: '感じてほしいこと'}, {key: 'sec', label: '秒', num: true, tip: startTip}]);
+  }
+
+  if (d.script || d.voice || d.bgm) {
+  const s = d.script || {};
+  h += `<h2 id="sec-script">台本と見本${status(s.status)}${total(s.scenes)}</h2>`;
+  const vo = d.voice;
+  if (vo) {
+    h += `<div class="voices"><span class="${vo.note ? 'tip' : ''}" data-tip="${esc(vo.note)}">声</span>${status(vo.status)}　`;
+    (vo.candidates || []).forEach(c => {
+      h += `<button class="play${c.name === vo.chosen ? ' chosen' : ''}" data-src="${esc(c.file)}">▶ ${esc(c.name)}${c.name === vo.default ? ' <small>デフォルト</small>' : ''}</button>`;
+    });
+    h += '</div>';
+  }
+  const bg = d.bgm;
+  if (bg) h += `<div class="voices">BGM${status(bg.status)}　${bg.file ? `<button class="play" data-src="${esc(bg.file)}">▶ 試聴</button>` : ''}<span class="meta">${text(bg.policy)}</span></div>`;
+  h += table(withStart(s.scenes), [{key: 'no', label: '#'}, {key: 'sequence', label: 'シーケンス', tip: r => r.sequence == null ? '' : (seqTitle[r.sequence] || '構成にないシーケンス')}, {key: 'sample', label: '見本', img: true}, {key: 'title', label: 'シーン'}, {key: 'sec', label: '秒', num: true, tip: startTip}, {key: 'aim', label: '狙い'}, {key: 'direction', label: '演出'}, {key: 'narration', label: 'ナレーション', audio: true}, {key: 'sources', label: '素材'}]);
+  }
+
+  if (d.style_notes && d.style_notes.length) h += `<h2>見た目の約束</h2>${list(d.style_notes)}`;
+  if (d.notes && d.notes.length) h += `<h2>注意点・相談したいこと</h2>${list(d.notes)}`;
+
+  if (d.extra && Object.keys(d.extra).length) {
+    h += '<h2>そのほか</h2><dl>';
+    Object.entries(d.extra).forEach(([k, v]) => { h += `<dt>${esc(k)}</dt><dd>${Array.isArray(v) ? list(v) : text(v)}</dd>`; });
+    h += '</dl>';
+  }
+  const f = d.final;
+  if (f) {
+    const len = f.sec ? `${Math.floor(f.sec / 60)}分${String(Math.round(f.sec % 60)).padStart(2, '0')}秒` : '';
+    h += `<h2 id="sec-final">完成した動画${status(f.status)}</h2><div class="final"><div class="meta">${[len, f.made ? '作成：' + esc(f.made) : '', f.stills ? `<a href="${esc(f.stills)}">静止画一覧</a>` : ''].filter(Boolean).join('　')}</div>`;
+    if (f.video) h += `<video id="final-video" src="${esc(f.video)}" controls preload="metadata"></video>`;
+    if (f.video && f.chapters && f.chapters.length) h += `<ul class="chapters">${f.chapters.map(c => `<li><button class="seek" data-t="${esc(c.at)}"><b>${mmss(Number(c.at))}</b>${esc(c.title)}</button></li>`).join('')}</ul>`;
+    if (f.reading_table && f.reading_table.length) {
+      h += `<h3 style="font-size:15px;margin:0 0 4px">読みの正誤表</h3>${f.reading_note ? `<div class="meta" style="margin-bottom:6px">${text(f.reading_note)}</div>` : ''}`;
+      h += table(f.reading_table.map(r => ({...r, atv: r.at})), [{key: 'word', label: '表記'}, {key: 'kana', label: '読み'}, {key: 'atv', label: '最初に出る所', seek: true}, {key: 'heard', label: 'Gemini の聞き取り'}]);
+    }
+    h += '</div>';
+  }
+  app.innerHTML = h;
+  };
+
+  let last = JSON.stringify(window.EXPLAINER || {});
+  render(window.EXPLAINER || {});
+
+  let player = null, playing = null;
+  app.addEventListener('click', e => {
+    if (e.target.matches('td.sample img')) { const z = document.getElementById('zoom'); z.querySelector('img').src = e.target.src; z.classList.add('on'); return; }
+    const sk = e.target.closest('.seek');
+    if (sk) { const v = document.getElementById('final-video'); if (v) { v.currentTime = Number(sk.dataset.t); v.play(); v.scrollIntoView({block: 'center'}); } return; }
+    const b = e.target.closest('.play'); if (!b) return;
+    if (player) { player.pause(); playing.classList.remove('on'); }
+    if (playing === b) { player = playing = null; return; }
+    player = new Audio(b.dataset.src); playing = b; b.classList.add('on');
+    player.onended = () => { b.classList.remove('on'); player = playing = null; };
+    player.play();
+  });
+
+  // 見本の拡大を閉じる
+  const zoom = document.getElementById('zoom');
+  zoom.addEventListener('click', () => zoom.classList.remove('on'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') zoom.classList.remove('on'); });
+
+  // 再生中のチャプターを太字にする
+  document.addEventListener('timeupdate', e => {
+    if (e.target.id !== 'final-video') return;
+    const bs = [...app.querySelectorAll('.chapters .seek')]; let cur = null;
+    bs.forEach(b => { if (Number(b.dataset.t) <= e.target.currentTime + 0.05) cur = b; });
+    bs.forEach(b => b.classList.toggle('now', b === cur));
+  }, true);
+
+  // data.js が書き換わったら描き直す（再生中は待つ）
+  setInterval(() => {
+    const sc = document.createElement('script');
+    sc.src = 'data.js?t=' + Date.now();
+    sc.onload = () => { sc.remove(); const now = JSON.stringify(window.EXPLAINER || {}); if (now !== last && !player && ![...document.querySelectorAll('video')].some(v => !v.paused)) { last = now; render(window.EXPLAINER || {}); } };
+    sc.onerror = () => sc.remove();
+    document.body.appendChild(sc);
+  }, 3000);
+})();
+</script>
+</body>
+</html>

@@ -27,11 +27,6 @@
 - Sweller (1988), Cognitive load during problem solving: Effects on learning, Cognitive Science 12(2), 257–285. [DOI](https://doi.org/10.1207/s15516709cog1202_4) — 認知負荷に関する基礎研究。一般文書への適用は要検証。
 - [Agent Skills specification](https://agentskills.io/specification) — スキルの形式。
 
-## 比較対象（今後の調査・実験候補）
+## 項目ごとの検証記録
 
-- [blader/humanizer](https://github.com/blader/humanizer)
-- [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)
-- [coji/natural-japanese](https://github.com/coji/natural-japanese)
-- [textlint-ja/textlint-rule-preset-ai-writing](https://github.com/textlint-ja/textlint-rule-preset-ai-writing)
-
-既存スキルの本文は転載していない。比較に利用する前に現行版、ライセンス、適用条件を確認する。理論と本スキルの対応、参照資料の網羅性は今後のレビュー対象とする。
+リポジトリ内の[一次資料と22項目の対応](../../research/rio-writing/evidence.md)では、資料が直接扱う範囲と、文章作成への応用を区別した。[既存OSSとの比較](../../research/rio-writing/comparison.md)には読んだ版、実装上の重なり、採用した観察方法を記録した。上の入門資料には二次資料も含む。スキル単体で使う際は、本文と評価規範だけで執筆・レビューできる。

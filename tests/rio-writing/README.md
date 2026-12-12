@@ -2,5 +2,7 @@
 
 | フォルダ | 題材 | 何を確かめたか |
 |---|---|---|
-| [video-helper-implementation](video-helper-implementation/README.md) | rio-video-helper v0.1.2 の実装メモ（AIが書いた本物の原文） | 6つのルールのどれが、どの直しに効いたか。スキルあり・なしの比較 |
-| [astra-fictional](astra-fictional/results.md) | 架空の会議メモや短い課題（Astra版で作成） | 15題の生成比較と、架空の長い設計書の推敲。りおの評価では、架空の題材でCodex病を再現できていない |
+| [codex](codex/README.md) | 下の2つの題材 | Codex でスキルあり・なしを比べるための手順と入力一式（本番の確認、未実施） |
+| [video-helper-implementation](video-helper-implementation/README.md) | rio-video-helper v0.1.2 の実装メモ（AI が書いた本物の原文） | 1・2回目：v2 とスキルなしの比較。りおの判定はスキルなしの勝ち。3回目（[v3/](video-helper-implementation/v3/README.md)）：v3 とスキルなしの比較 |
+| [video-helper-protocol](video-helper-protocol/README.md) | rio-video-helper v0.1.2 の通信仕様（AI が書いた本物の原文） | v3・v3.1 とスキルなしの比較 |
+| [astra-fictional](astra-fictional/results.md) | 架空の会議メモや短い課題（Astra 版で作成） | 15題の生成比較と、架空の長い設計書の推敲。りおの評価では、架空の題材で Codex 病を再現できていない |

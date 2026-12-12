@@ -7,7 +7,7 @@
 | スキル | 内容 |
 |---|---|
 | [rio-video-studio](rio-video-studio/README.md) | ナレーションつきの動画を、構成・台本・見本・確認画面の順に作る |
-| [rio-writing](rio-writing/README.md) | 日本語の文書を、原文の情報と意図を保ったまま、アウトラインから組み立て直す（Codex 向け） |
+| [rio-writing](rio-writing/README.md) | 日本語の文書を、原文の情報と意図を保ったまま直す。目次が崩れていればアウトラインから組み直す（Codex 向け） |
 
 ## つなぎ方
 

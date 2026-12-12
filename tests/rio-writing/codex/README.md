@@ -50,7 +50,7 @@ rio-writing-codex-test/
 cd ~/rio-writing-codex-test/with-skill && codex exec "$(cat PROMPT-impl.md)"
 ```
 
-終わると、各題材のフォルダに `edit.md` ができる。スキルありの回は、作業メモ `worknotes.md` もできる。作業メモを見ると、Codex がスキルのどの手順で何を決めたか（情報の一覧、アウトラインの評価、照合の結果）が分かる。
+終わると、各題材のフォルダに `edit.md` ができる。スキルありの回は、作業メモ `worknotes.md` もできる。作業メモを見ると、Codex がスキルのどの手順で何を決めたか（情報の一覧、モードの判定、アウトラインの評価、照合の結果）が分かる。
 
 ## 3 読み比べる
 
@@ -67,6 +67,7 @@ bash tests/rio-writing/codex/blind.sh ~/rio-writing-codex-test
 - 初めて読んで、何の文書で、どう分かれているかがすぐ分かるか
 - 質問の答えを探すのに、何か所を読む必要があるか
 - 原文の情報や確度（未決、未確認、将来の予定）が変わっていないか
+- 原文で筋の通っていた並びを、必要もなく崩していないか
 
 別の AI に読者役をさせる場合は、新しいセッションで `eval-prompt.md` を渡す。Claude で行った読者役の評価は、`../video-helper-implementation/v3/eval/` と `../video-helper-protocol/eval-v3*/` にある。
 
